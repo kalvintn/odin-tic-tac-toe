@@ -4,7 +4,7 @@ const GameBoard = (function (){
 
     // Initialize, Reset
     const initialize = () => {
-        board = Array(9).fill('');
+        board = Array(9).fill('q');
     }
     const resetBoard = () => {
         board = Array(9).fill('');
@@ -32,12 +32,33 @@ const GameBoard = (function (){
 
 
 
+// All facets related to visual display, updating, etc.
+const DisplayController = (function (){
+    let displayBoard = document.querySelector(".board");
+
+    const renderBoard = () => {
+        // Render display board from game board
+        let gameBoard = GameBoard.getBoard();
+        for(let i = 0; i < gameBoard.length; i++){
+            let cell = document.createElement("div");
+            cell.className = "cell";
+            cell.innerHTML = gameBoard[i];
+            displayBoard.appendChild(cell);
+        }
+    }
+
+    return { renderBoard };
+})();
+
+
+
 
 
 // Control game logic, win condition, etc.
 const GameController = (function (){
 
 })();
+
 
 
 
@@ -52,22 +73,7 @@ const Player = (name, marker) => {
 
 
 
-// All facets related to visual display, updating, etc.
-const DisplayController = (function (){
-    let displayBoard = document.querySelector(".board");
 
-    const renderBoard = () => {
-        // Render display board from game board
-        let gameBoard = GameBoard.getBoard();
-        for(let i = 0; i < gameBoard.length; i++){
-            let cell = document.createElement("div");
-            cell.innerHTML = gameBoard[i];
-            displayBoard.appendChild(cell);
-        }
-    }
-
-    return { renderBoard };
-})();
 
 
 
