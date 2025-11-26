@@ -188,10 +188,6 @@ DisplayController.initialize();
 
 
 
-// Simulate Moves
-
-
-
 /* Modal Controls */
 var modal = document.querySelector("#myModal");
 var btn = document.querySelector("#openModalButton");
@@ -210,14 +206,32 @@ window.onclick = function(event) {
     modal.style.display = "none";
   }
 }
-submit.onclick = function(event) {
+submit.addEventListener("click", function(event) {
     event.preventDefault();
-}
+
+    // Validate Players and Marks
+    let name1 = document.querySelector("#name1");
+    let mark1 = document.querySelector("#mark1");
+    let name2 = document.querySelector("#name2");
+    let mark2 = document.querySelector("#mark2");
+    let valid = false;
+
+    if((name1.value && mark1.value) && ((name2.value && mark2.value) || (computerCheck.checked))) {
+        valid = true;
+    } 
+
+    console.log(valid);
+    
+})
 computerCheck.onclick = function() {
     // If computer opponent chosen, disable Player 2 options
     if(computerCheck.checked){
-        console.log("checked");
+        document.querySelector("#name2").disabled = true;
+        document.querySelector("#name2").value = "";
+        document.querySelector("#mark2").disabled = true;
+        document.querySelector("#mark2").value = "";
     } else {
-        console.log("unchecked");
+        document.querySelector("#name2").disabled = false;
+        document.querySelector("#mark2").disabled = false;
     }
 }
