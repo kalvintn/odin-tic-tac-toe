@@ -76,7 +76,6 @@ const DisplayController = (function (){
 const GameController = (function (){
     let currentPlayer;
     let players = [];
-    let gameOver = false;
 
     const initialize = () => {
         players = [humanPlayer, computerPlayer];
@@ -89,61 +88,72 @@ const GameController = (function (){
 
     const makeMove = (index, marker) => {
         // Check for valid move
-        if(!gameOver && GameBoard.getCell(index) === ""){
+        if(!isGameOver()){
             // Player Move
             if(currentPlayer == players[0]){
-                GameBoard.setCell(index, marker);
-                
-                // Control flow, update, checkwin
-                GameController.switchPlayer();
-                DisplayController.updateBoard();
-                if(GameController.checkWin()){
-                    gameOver = true;
+                if(GameBoard.getCell(index) === ""){
+                    GameBoard.setCell(index, marker);
                 }
+                DisplayController.updateBoard();
+                GameController.switchPlayer();
+                makeComputerMove();
             }
-            // Computer Move 
-            if(currentPlayer == players[1]) {
-                setTimeout(() => { // delay
-                    // Generate a random available index
-                    let gameBoard = GameBoard.getBoard();
-                    let emptyCells = [];
-                    for(let i = 0; i < gameBoard.length; i++){
-                        if(gameBoard[i] === ""){
-                            emptyCells.push(i);
-                        }
-                    }
-
-                    // Assign computer marker
-                    let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-                    GameBoard.setCell(randomIndex, computerPlayer.marker);
-
-                    // Control flow, update, checkwin
-                    GameController.switchPlayer();
-                    DisplayController.updateBoard();
-                    if(GameController.checkWin()){
-                        gameOver = true;
-                    }
-                }, 750);
+            else {
+                makeComputerMove();
             }
+        }
 
-         
+        if(isGameOver()){
+            GameBoard.resetBoard();
+            DisplayController.updateBoard();
         }
     }
 
+    const makeComputerMove = () => {
+        if(!isGameOver()) {
+            setTimeout(() => { // delay
+                // Generate a random available index
+                let gameBoard = GameBoard.getBoard();
+                let emptyCells = [];
+                for(let i = 0; i < gameBoard.length; i++){
+                    if(gameBoard[i] === ""){
+                        emptyCells.push(i);
+                    }
+                }
+                // Assign computer marker
+                let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                GameBoard.setCell(randomIndex, computerPlayer.marker);
 
-    const checkWin = () => {
+                DisplayController.updateBoard();
+                GameController.switchPlayer();
+            }, 750);
+        }
+    }
+
+    const isGameOver = () => {
         let winPatterns = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
         let board = GameBoard.getBoard();
 
+        // Check for a winning pattern
         for(let i = 0; i < winPatterns.length; i++){
             let [a, b, c] = winPatterns[i]; // useful subarray for each row
             if(board[a] !== '' && board[a] == board[b] && board[b] == board[c]){
-                console.log("WIN");
+                return true;
             }
         }
+
+        // Check for all squares filled (no winning pattern)
+        for(let i = 0; i < board.length; i++){
+            if(board[i] === ''){
+                return false;
+            }
+        }
+
+        // Case: No winning pattern, all squares filled, thus game over in draw
+        return true;
     }
 
-    return { initialize, switchPlayer, makeMove, checkWin };
+    return { initialize, switchPlayer, makeMove, isGameOver };
 })();
 
 
