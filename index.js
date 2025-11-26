@@ -180,10 +180,26 @@ const Player = (name, marker, type) => {
 
 GameBoard.initialize();
 const player1 = Player("Kalvin", "X", "human");
-const player2 = Player("Computer", "O", "computer");
+const player2 = Player("Computer", "🤖", "computer");
 const players = {player1, player2};
 GameController.initialize(players);
 DisplayController.initialize(players);
+
+
+// Reset Game Button
+let restartGameButton = document.querySelector(".restartGameButton");
+restartGameButton.addEventListener("click", function() {
+    GameBoard.resetBoard();
+    const player1 = Player("Kalvin", "X", "human");
+    const player2 = Player("Computer", "🤖", "computer");
+    const players = {player1, player2};
+    GameController.initialize(players);
+    DisplayController.updateBoard();
+});
+
+
+
+
 
 
 
