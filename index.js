@@ -62,7 +62,6 @@ const DisplayController = (function (){
         document.querySelector(".p1-mark").innerHTML = "Mark: " + players.player1.marker;   
         document.querySelector(".p2-name").innerHTML = "Player 2 Name: " + players.player2.name;
         document.querySelector(".p2-mark").innerHTML = "Mark: " + players.player2.marker;
-        console.log(players);
     }
 
     const updateBoard = () => {
