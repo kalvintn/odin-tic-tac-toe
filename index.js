@@ -190,3 +190,34 @@ DisplayController.initialize();
 
 // Simulate Moves
 
+
+
+/* Modal Controls */
+var modal = document.querySelector("#myModal");
+var btn = document.querySelector("#openModalButton");
+var span = document.getElementsByClassName("close")[0];
+var computerCheck = document.querySelector("#computerCheck");
+var submit = document.querySelector(".submit");
+
+btn.onclick = function() {
+  modal.style.display = "block";
+}
+span.onclick = function() {
+  modal.style.display = "none";
+}
+window.onclick = function(event) {
+  if (event.target == modal) {
+    modal.style.display = "none";
+  }
+}
+submit.onclick = function(event) {
+    event.preventDefault();
+}
+computerCheck.onclick = function() {
+    // If computer opponent chosen, disable Player 2 options
+    if(computerCheck.checked){
+        console.log("checked");
+    } else {
+        console.log("unchecked");
+    }
+}

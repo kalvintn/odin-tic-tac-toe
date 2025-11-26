@@ -21,6 +21,38 @@
     </header>
 
     <main>
+        <!-- Modal -->
+        <button id="openModalButton">Modify Game</button>
+        <div id="myModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close">&times;</span>
+                    <h2>Modify Game Properties</h2>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label for="name1">Player 1 Name:</label>
+                            <input type="text" id="name1" name="name1">
+                            <label for="mark1">Marker:</label>
+                            <input type="text" id="mark1" name="mark1">
+                        </div>
+                        <div class="form-group form-player-2">
+                            <label for="name2">Player 2 Name:</label>
+                            <input type="text" id="name2" name="name2">
+                            <label for="mark2">Marker:</label>
+                            <input type="text" id="mark2" name="mark2">
+                        </div>
+                        <div class="form-group">
+                            <label for="computerCheck">Computer Opponent</label>
+                            <input type="checkbox" id="computerCheck" name="computerCheck">
+                        </div>
+                    </form>
+                    <input type="submit" class="submit">
+                </div>
+            </div>
+        </div>
+
         <!-- Main Board -->
         <div class="board"></div>
     </main>
