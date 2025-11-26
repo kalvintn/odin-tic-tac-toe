@@ -35,7 +35,7 @@ const GameBoard = (function (){
 // All facets related to visual display, updating, etc.
 const DisplayController = (function (){
 
-    const initialize = () => {
+    const initialize = (players) => {
         let displayBoard = document.querySelector(".board");
         let gameBoard = GameBoard.getBoard();
 
@@ -48,7 +48,7 @@ const DisplayController = (function (){
 
             // User click event handler
             cell.addEventListener("click", () => {
-                GameController.makeMove(i, humanPlayer.marker);
+                GameController.makeMove(i, players.player1.marker);
             });
 
             displayBoard.appendChild(cell);
@@ -75,31 +75,31 @@ const DisplayController = (function (){
 // Control game logic, win condition, etc.
 const GameController = (function (){
     let currentPlayer;
-    let players = [];
+    let players = {};
 
-    const initialize = () => {
-        players = [humanPlayer, computerPlayer];
-        currentPlayer = players[0];
+    const initialize = (p) => {
+        players = p;
+        currentPlayer = players.player1;
     }
 
     const switchPlayer = () => {
-        (currentPlayer == players[0]) ? currentPlayer = players[1] : currentPlayer = players[0];
+        (currentPlayer == players.player1) ? currentPlayer = players.player2 : currentPlayer = players.player1;
     }
 
     const makeMove = (index, marker) => {
         // Check for valid move
         if(!isGameOver()){
             // Player Move
-            if(currentPlayer == players[0]){
+            if(currentPlayer == players.player1){
                 if(GameBoard.getCell(index) === ""){
                     GameBoard.setCell(index, marker);
                 }
                 DisplayController.updateBoard();
                 GameController.switchPlayer();
-                makeComputerMove();
+                makeComputerMove(players);
             }
             else {
-                makeComputerMove();
+                makeComputerMove(players);
             }
         }
 
@@ -108,7 +108,7 @@ const GameController = (function (){
         }
     }
 
-    const makeComputerMove = () => {
+    const makeComputerMove = (players) => {
         if(!isGameOver()) {
             setTimeout(() => { // delay
                 // Generate a random available index
@@ -121,7 +121,7 @@ const GameController = (function (){
                 }
                 // Assign computer marker
                 let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-                GameBoard.setCell(randomIndex, computerPlayer.marker);
+                GameBoard.setCell(randomIndex, players.player2.marker);
 
                 DisplayController.updateBoard();
                 GameController.switchPlayer();
@@ -179,52 +179,52 @@ const Player = (name, marker, type) => {
 // Calling a function:     Object.functionName(args);
 
 GameBoard.initialize();
-
-const humanPlayer = Player("Kalvin", "X", "human");
-const computerPlayer = Player("Computer", "O", "computer");
-
-GameController.initialize();
-DisplayController.initialize();
+const player1 = Player("Kalvin", "X", "human");
+const player2 = Player("Computer", "O", "computer");
+const players = {player1, player2};
+GameController.initialize(players);
+DisplayController.initialize(players);
 
 
 
 /* Modal Controls */
 var modal = document.querySelector("#myModal");
-var btn = document.querySelector("#openModalButton");
-var span = document.getElementsByClassName("close")[0];
+var openModalBtn = document.querySelector("#openModalButton");
+var closeModalBtn = document.getElementsByClassName("close")[0];
 var computerCheck = document.querySelector("#computerCheck");
 var submit = document.querySelector(".submit");
 
-btn.onclick = function() {
-  modal.style.display = "block";
-}
-span.onclick = function() {
-  modal.style.display = "none";
-}
-window.onclick = function(event) {
-  if (event.target == modal) {
-    modal.style.display = "none";
-  }
-}
+// Modal interact buttons
+openModalBtn.addEventListener("click", function() { modal.style.display = "block"; });
+closeModalBtn.addEventListener("click", function() { modal.style.display = "none"; });
+window.addEventListener("click", function(event) { if (event.target == modal) { modal.style.display = "none"; } });
+
+// Submit handler, identify game type
 submit.addEventListener("click", function(event) {
     event.preventDefault();
+    let [ valid, gameType, inputs ] = handleSubmit();
 
-    // Validate Players and Marks
-    let name1 = document.querySelector("#name1");
-    let mark1 = document.querySelector("#mark1");
-    let name2 = document.querySelector("#name2");
-    let mark2 = document.querySelector("#mark2");
-    let valid = false;
+    // Setup game based on game type
+    if(valid){
+        modal.style.display = "none";   // clear modal
+        GameBoard.resetBoard();         // reset board
+       
+        // Prep players object for initialization
+        let players = {};
 
-    if((name1.value && mark1.value) && ((name2.value && mark2.value) || (computerCheck.checked))) {
-        valid = true;
-    } 
+        if(gameType == "computer"){
+            let player1 = Player(inputs.name1, inputs.mark1, "human");
+            let player2 = Player("Computer", "🤖", "computer");
+            players = {player1, player2};
+        }
 
-    console.log(valid);
-    
+        DisplayController.updateBoard();
+        GameController.initialize(players);
+    }
 })
+
+// If computer opponent chosen, toggle Player 2 options
 computerCheck.onclick = function() {
-    // If computer opponent chosen, disable Player 2 options
     if(computerCheck.checked){
         document.querySelector("#name2").disabled = true;
         document.querySelector("#name2").value = "";
@@ -234,4 +234,31 @@ computerCheck.onclick = function() {
         document.querySelector("#name2").disabled = false;
         document.querySelector("#mark2").disabled = false;
     }
+}
+
+
+
+function handleSubmit(){
+    // Validate Players and Marks
+    let name1 = document.querySelector("#name1");
+    let mark1 = document.querySelector("#mark1");
+    let name2 = document.querySelector("#name2");
+    let mark2 = document.querySelector("#mark2");
+    let inputs = {name1:name1.value, mark1:mark1.value, name2:name2.value, mark2:mark2.value};
+    let valid = false;
+    let gameType = ""; // empty = invalid game setup
+
+    // Two Humans Case
+    if(name1.value && mark1.value && name2.value && mark2.value) {
+        valid = true;
+        gameType = "human";
+    } 
+
+    // Human-Computer Case
+    if(name1.value && mark1.value && computerCheck.checked){
+        valid = true;
+        gameType = "computer";
+    }
+
+    return [ valid, gameType, inputs ];
 }
