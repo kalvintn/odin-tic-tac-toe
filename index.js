@@ -48,11 +48,21 @@ const DisplayController = (function (){
 
             // User click event handler
             cell.addEventListener("click", () => {
-                GameController.makeMove(i, players.player1.marker);
+                GameController.makeMove(i);
             });
 
             displayBoard.appendChild(cell);
         }
+
+        updatePlayerLabels(players);
+    }
+
+    const updatePlayerLabels = (players) => {
+        document.querySelector(".p1-name").innerHTML = "Player 1 Name: " + players.player1.name;
+        document.querySelector(".p1-mark").innerHTML = "Mark: " + players.player1.marker;   
+        document.querySelector(".p2-name").innerHTML = "Player 2 Name: " + players.player2.name;
+        document.querySelector(".p2-mark").innerHTML = "Mark: " + players.player2.marker;
+        console.log(players);
     }
 
     const updateBoard = () => {
@@ -65,7 +75,7 @@ const DisplayController = (function (){
         }
     }
 
-    return { initialize, updateBoard };
+    return { initialize, updateBoard, updatePlayerLabels };
 })();
 
 
@@ -77,8 +87,8 @@ const GameController = (function (){
     let currentPlayer;
     let players = {};
 
-    const initialize = (p) => {
-        players = p;
+    const initialize = (playerConfig) => {
+        players = playerConfig;
         currentPlayer = players.player1;
     }
 
@@ -86,20 +96,31 @@ const GameController = (function (){
         (currentPlayer == players.player1) ? currentPlayer = players.player2 : currentPlayer = players.player1;
     }
 
-    const makeMove = (index, marker) => {
+    const makeMove = (index) => {
         // Check for valid move
         if(!isGameOver()){
             // Player Move
             if(currentPlayer == players.player1){
                 if(GameBoard.getCell(index) === ""){
-                    GameBoard.setCell(index, marker);
+                    GameBoard.setCell(index, currentPlayer.marker);
                 }
                 DisplayController.updateBoard();
                 GameController.switchPlayer();
-                makeComputerMove(players);
+                if(players.player2.type == "computer"){
+                    makeComputerMove(players);
+                }
             }
             else {
-                makeComputerMove(players);
+                // Determine if player2 is human or computer
+                if(players.player2.type == "human"){
+                    if(GameBoard.getCell(index) === ""){
+                        GameBoard.setCell(index, currentPlayer.marker);
+                    }
+                    DisplayController.updateBoard();
+                    GameController.switchPlayer();
+                } else if (players.player2.type == "computer"){
+                    makeComputerMove(players);
+                }
             }
         }
 
@@ -184,6 +205,7 @@ const player2 = Player("Computer", "🤖", "computer");
 const players = {player1, player2};
 GameController.initialize(players);
 DisplayController.initialize(players);
+DisplayController.updatePlayerLabels(players);
 
 
 // Reset Game Button
@@ -195,6 +217,7 @@ restartGameButton.addEventListener("click", function() {
     const players = {player1, player2};
     GameController.initialize(players);
     DisplayController.updateBoard();
+    DisplayController.updatePlayerLabels(players);
 });
 
 
@@ -232,10 +255,15 @@ submit.addEventListener("click", function(event) {
             let player1 = Player(inputs.name1, inputs.mark1, "human");
             let player2 = Player("Computer", "🤖", "computer");
             players = {player1, player2};
+        } else if(gameType == "human"){
+            let player1 = Player(inputs.name1, inputs.mark1, "human");
+            let player2 = Player(inputs.name2, inputs.mark2, "human");
+            players = {player1, player2};
         }
 
         DisplayController.updateBoard();
         GameController.initialize(players);
+        DisplayController.updatePlayerLabels(players);
     }
 })
 
