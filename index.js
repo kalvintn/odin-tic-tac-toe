@@ -104,8 +104,7 @@ const GameController = (function (){
         }
 
         if(isGameOver()){
-            GameBoard.resetBoard();
-            DisplayController.updateBoard();
+            console.log("GAMEOVER");
         }
     }
 
@@ -161,8 +160,8 @@ const GameController = (function (){
 
 
 // Player factory
-const Player = (name, marker) => {
-    return { name, marker };
+const Player = (name, marker, type) => {
+    return { name, marker, type };
 }
 
 
@@ -181,8 +180,8 @@ const Player = (name, marker) => {
 
 GameBoard.initialize();
 
-const humanPlayer = Player("Human", "X");
-const computerPlayer = Player("Computer", "O");
+const humanPlayer = Player("Kalvin", "X", "human");
+const computerPlayer = Player("Computer", "O", "computer");
 
 GameController.initialize();
 DisplayController.initialize();
