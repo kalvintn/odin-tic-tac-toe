@@ -43,7 +43,14 @@ const DisplayController = (function (){
         for(let i = 0; i < gameBoard.length; i++){
             let cell = document.createElement("div");
             cell.className = "cell";
+            cell.dataset.index = i;
             cell.innerHTML = gameBoard[i];
+
+            // User click event handler
+            cell.addEventListener("click", () => {
+                GameController.makeMove(i, humanPlayer.marker);
+            });
+
             displayBoard.appendChild(cell);
         }
     }
@@ -86,20 +93,40 @@ const GameController = (function (){
             // Player Move
             if(currentPlayer == players[0]){
                 GameBoard.setCell(index, marker);
+                
+                // Control flow, update, checkwin
+                GameController.switchPlayer();
+                DisplayController.updateBoard();
+                if(GameController.checkWin()){
+                    gameOver = true;
+                }
             }
             // Computer Move 
-            else {
-                GameBoard.setCell(index, marker);
+            if(currentPlayer == players[1]) {
+                setTimeout(() => { // delay
+                    // Generate a random available index
+                    let gameBoard = GameBoard.getBoard();
+                    let emptyCells = [];
+                    for(let i = 0; i < gameBoard.length; i++){
+                        if(gameBoard[i] === ""){
+                            emptyCells.push(i);
+                        }
+                    }
+
+                    // Assign computer marker
+                    let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                    GameBoard.setCell(randomIndex, computerPlayer.marker);
+
+                    // Control flow, update, checkwin
+                    GameController.switchPlayer();
+                    DisplayController.updateBoard();
+                    if(GameController.checkWin()){
+                        gameOver = true;
+                    }
+                }, 750);
             }
 
-            // check win
-            if(GameController.checkWin()){
-                gameOver = true;
-            }
-
-            // switch control, rerender
-            GameController.switchPlayer();
-            DisplayController.updateBoard();
+         
         }
     }
 
@@ -153,7 +180,4 @@ DisplayController.initialize();
 
 
 // Simulate Moves
-GameController.makeMove(0, humanPlayer.marker);
-GameController.makeMove(5, computerPlayer.marker);
-GameController.makeMove(1, humanPlayer.marker);
-GameController.makeMove(2, humanPlayer.marker);
+
