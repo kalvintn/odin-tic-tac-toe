@@ -2,60 +2,48 @@
 const GameBoard = (function (){
     let board = [];
 
-    // Initialize, Reset
     const initialize = () => {
-        board = Array(9).fill('');
-    }
-    const resetBoard = () => {
         board = Array(9).fill('');
     }
 
     // Getters
-    const getCell = (index) => {
-        return board[index];
-    }
-    const getBoard = () => {
-        return [...board];
-    }
+    const getCell = (index) => { return board[index] };
+    const getBoard = () => { return [...board]; }
 
-    // Setters
-    const setCell = (index, marker) => {
-        board[index] = marker;
-    }
+    // Setter
+    const setCell = (index, marker) => { board[index] = marker; }
 
     // Control of exposure (i.e. public/private methods)
     // Careful not to expose [board] directly
-    return { initialize, resetBoard, getCell, getBoard, setCell };
+    return { initialize, getCell, getBoard, setCell };
 })();
 
 
 
 
 
-// All facets related to visual display, updating, etc.
+// Controller for display, updating, etc.
 const DisplayController = (function (){
 
     const initialize = (players) => {
         let displayBoard = document.querySelector(".board");
         let gameBoard = GameBoard.getBoard();
 
-        // Render display board from game board
+        // Render display board from game board arr[]
         for(let i = 0; i < gameBoard.length; i++){
             let cell = document.createElement("div");
             cell.className = "cell";
-            cell.dataset.index = i;
             cell.innerHTML = gameBoard[i];
+            cell.dataset.index = i;
 
-            // User click event handler
-            cell.addEventListener("click", () => {
-                GameController.makeMove(i);
-            });
+            cell.addEventListener("click", () => { GameController.makeMove(i); });
 
             displayBoard.appendChild(cell);
         }
 
         updatePlayerLabels(players);
     }
+
 
     const updatePlayerLabels = (players) => {
         document.querySelector(".p1-name").innerHTML = "Player 1: " + players.player1.name;
@@ -65,6 +53,7 @@ const DisplayController = (function (){
         document.querySelector(".p2-mark").innerHTML = "Mark: " + players.player2.marker;
         document.querySelector(".p2-score").innerHTML = "Score: " + players.player2.score;
     }
+
 
     const updateBoard = () => {
         let gameBoard = GameBoard.getBoard();
@@ -76,16 +65,19 @@ const DisplayController = (function (){
         }
     }
 
+
     const showGameResult = (result, winner, winningSquares) => {
         // Remove cell win styles
         document.querySelectorAll(".cell").forEach(cell => {
             cell.classList.remove("winning-square");
         });
 
-        // Tie Case
+        // Tie case
         if(result == "tie"){
             alert("It's a draw!");
-        } else {
+        } 
+        // Win case
+        else {
             // Highlight winning squares
             winningSquares.forEach(index => {
                 const cell = document.querySelector(`.cell[data-index="${index}"]`);
@@ -275,18 +267,19 @@ DisplayController.initialize(players);
 DisplayController.updatePlayerLabels(players);
 
 
-// Reset Game Button
+// Reset Game
 let restartGameButton = document.querySelector(".restartGameButton");
 restartGameButton.addEventListener("click", function() {
-    GameBoard.resetBoard();
+    GameBoard.initialize();
     GameController.initialize(players);
     GameController.resetScores();
     DisplayController.updateBoard();
     DisplayController.updatePlayerLabels(players);
 });
+// Play Again
 let playAgainButton = document.querySelector(".playAgainButton");
 playAgainButton.addEventListener("click", function() {
-    GameBoard.resetBoard();
+    GameBoard.initialize();
     GameController.initialize(players);
     DisplayController.updateBoard();
     DisplayController.updatePlayerLabels(players);
@@ -319,7 +312,7 @@ submit.addEventListener("click", function(event) {
     // Setup game based on game type
     if(valid){
         modal.style.display = "none";   // clear modal
-        GameBoard.resetBoard();         // reset board
+        GameBoard.initialize();         // reset board
        
         // Prep players object for initialization
         let players = {};
